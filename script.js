@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 6. 3D Parallax Card Tilt (Hover-Triggered, Low Overhead)
     // ==========================================
-    const tiltCards = document.querySelectorAll('.project-card, .skills-card, .about-image-card');
+    const tiltCards = document.querySelectorAll('.project-card, .skills-card, .about-image-card, .timeline-item');
 
     tiltCards.forEach(card => {
         card.addEventListener('mousemove', (e) => {
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 8. Contact Form Handling
+    // 8. Contact Form Handling (EmailJS)
     // ==========================================
     const contactForm = document.getElementById('contact-form');
     const formSuccess = document.getElementById('form-success');
@@ -199,23 +199,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (contactForm && formSuccess) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            
+
             const submitBtn = contactForm.querySelector('.btn-submit');
             const originalBtnText = submitBtn.innerHTML;
-            
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = 'Sending... <i class="fa-solid fa-spinner fa-spin"></i>';
 
-            setTimeout(() => {
-                formSuccess.classList.add('active');
-                contactForm.reset();
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
+            // EmailJS — Service ID and Template ID come from your EmailJS dashboard
+            emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', contactForm)
+                .then(() => {
+                    // Success
+                    formSuccess.classList.add('active');
+                    contactForm.reset();
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
 
-                setTimeout(() => {
-                    formSuccess.classList.remove('active');
-                }, 4000);
-            }, 1200);
+                    setTimeout(() => {
+                        formSuccess.classList.remove('active');
+                    }, 4000);
+                })
+                .catch((error) => {
+                    // Error
+                    console.error('EmailJS error:', error);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Failed — Try Again <i class="fa-solid fa-triangle-exclamation"></i>';
+                    submitBtn.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalBtnText;
+                        submitBtn.style.background = '';
+                    }, 3500);
+                });
         });
     }
 });
